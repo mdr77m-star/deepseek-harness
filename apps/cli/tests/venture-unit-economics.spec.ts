@@ -19,8 +19,9 @@ describe('Venture Operator unit-economics model', () => {
       base: {
         dailyActiveUsers: 1000,
         sessionsPerUserPerDay: 2,
-        adImpressionsPerSession: 2,
+        adRequestsPerSession: 2,
         fillRate: 0.5,
+        showRate: 0.8,
         realizedEcpm: 2,
         otherRevenuePerPeriod: 30,
         acquisitionSpendPerPeriod: 10,
@@ -56,20 +57,20 @@ describe('Venture Operator unit-economics model', () => {
     }
     expect(report.scenarios[0]).toMatchObject({
       name: 'Base',
-      servedImpressions: 60000,
-      estimatedAdRevenue: 120,
-      totalRevenue: 150,
+      servedImpressions: 48000,
+      estimatedAdRevenue: 96,
+      totalRevenue: 126,
       totalCosts: 70,
-      contributionAfterListedCosts: 80,
-      breakEvenDau: 334,
+      contributionAfterListedCosts: 56,
+      breakEvenDau: 417,
       customerAcquisitionCost: 2,
       customerLifetimeValue: 0.5,
       ltvToCacRatio: 0.25,
     })
     expect(report.scenarios[1]).toMatchObject({
       name: 'low',
-      servedImpressions: 30000,
-      estimatedAdRevenue: 30,
+      servedImpressions: 24000,
+      estimatedAdRevenue: 24,
     })
   })
 
@@ -80,8 +81,9 @@ describe('Venture Operator unit-economics model', () => {
       base: {
         dailyActiveUsers: 100,
         sessionsPerUserPerDay: 1,
-        adImpressionsPerSession: 1,
+        adRequestsPerSession: 1,
         fillRate: 1.1,
+        showRate: 1,
         realizedEcpm: 0,
       },
     }))
