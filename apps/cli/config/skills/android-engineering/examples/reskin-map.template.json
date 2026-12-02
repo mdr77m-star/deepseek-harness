@@ -1,0 +1,17 @@
+{
+  "colors": {
+    "colorPrimary": "#2457D6",
+    "colorPrimaryDark": "#173B91",
+    "colorAccent": "#F2A900"
+  },
+  "strings": {
+    "app_name": "Your App Name"
+  },
+  "styleItems": {
+    "Theme.YourApp": {
+      "colorPrimary": "@color/colorPrimary",
+      "colorPrimaryDark": "@color/colorPrimaryDark",
+      "colorAccent": "@color/colorAccent"
+    }
+  }
+}

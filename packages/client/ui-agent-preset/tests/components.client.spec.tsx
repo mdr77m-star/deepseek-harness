@@ -37,6 +37,7 @@ const SEAT_READY: AgentPresetSeatState = {
   current: 'standard',
   options: [
     { id: 'standard', trust: 'system', name: '标准模式', description: '完整的编码 agent。' },
+    { id: 'venture', trust: 'system', name: '创业者模式', description: '运营产品与增长。' },
     { id: 'mine', trust: 'user' },
   ],
   busy: false,
@@ -217,6 +218,7 @@ describe('the new-session chip', () => {
     // The id alone never said what a preset does; the description is the
     // whole reason a preset can publish metadata at all.
     expect(screen.getByText(en.presetStandardDescription)).toBeTruthy()
+    expect(screen.getByText(en.presetVentureDescription)).toBeTruthy()
     // A preset that published none still reads as a row, with its id standing
     // in for the name.
     expect(screen.getByText(en.noDescription)).toBeTruthy()
@@ -373,6 +375,12 @@ describe('the session-header label', () => {
     // A control here would promise a switch the host refuses outright.
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.getByTitle(en.presetStandardDescription).textContent).toBe(en.presetStandardName)
+  })
+
+  it('localizes the Venture Operator label on a running session', () => {
+    renderLabel({ blank: false, agentPreset: 'venture' })
+
+    expect(screen.getByText(en.presetVentureName)).toBeTruthy()
   })
 
   it('falls back to the id, and to the generic hint, when metadata is absent', () => {

@@ -24,6 +24,7 @@ const READY: AgentPresetSectionState = {
   hasDocument: true,
   rows: [
     { id: 'standard', trust: 'system', isDefault: true, name: '标准模式', description: '完整的编码 agent。' },
+    { id: 'venture', trust: 'system', isDefault: false, name: '创业者模式', description: '运营产品与增长。' },
     { id: 'mine', trust: 'user', isDefault: false },
   ],
   copy: null,
@@ -92,6 +93,8 @@ describe('the preset list', () => {
     // composition and the session header actually carry.
     expect(screen.getByText(en.presetStandardName)).toBeTruthy()
     expect(screen.getByText(en.presetStandardDescription)).toBeTruthy()
+    expect(screen.getByText(en.presetVentureName)).toBeTruthy()
+    expect(screen.getByText(en.presetVentureDescription)).toBeTruthy()
     const mine = rowFor('mine')
     expect(within(mine).getAllByText('mine').length).toBeGreaterThan(0)
     expect(within(mine).getByText(en.noDescription)).toBeTruthy()
