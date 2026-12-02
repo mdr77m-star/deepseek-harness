@@ -27,7 +27,7 @@ describe('Venture Operator workspace initializer', () => {
       overwritten: string[]
     }
     expect(firstReport.created).toHaveLength(8)
-    expect(firstReport.preserved).toEqual(['decision-log.md', 'venture-brief.md'])
+    expect(firstReport.preserved).toEqual(['venture-brief.md', 'decision-log.md'])
     expect(firstReport.overwritten).toEqual([])
     expect(await readFile(join(destination, 'venture-brief.md'), 'utf8')).toBe('# Existing brief\n')
     expect(await readFile(join(destination, 'decision-log.md'), 'utf8')).toBe('# User decisions\n')
