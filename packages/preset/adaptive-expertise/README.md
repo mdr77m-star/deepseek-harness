@@ -10,7 +10,7 @@ The plugin is mounted once in the base bundle. It registers one namespace with t
 - A missing domain is **unknown**, never automatically treated as beginner.
 - The model records an observation only when it has concrete evidence from a direct human turn.
 - Asking a question, requesting clarification, writing in plain language, or encountering a machine/environment problem is not evidence of low skill.
-- Observations are deduplicated by their short summary, scored deterministically, and retained as bounded summaries.
+- Recent duplicate summaries do not increase the score; scoring is deterministic and only the configured number of recent evidence summaries is retained.
 - The prompt adapts independently for each domain: beginner receives brief step-by-step support; intermediate receives concise explanations and trade-offs; advanced receives direct technical collaboration without forced basics.
 - Users can override the interaction style at any time.
 
