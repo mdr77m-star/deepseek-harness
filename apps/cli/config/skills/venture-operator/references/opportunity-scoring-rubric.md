@@ -7,7 +7,7 @@ Use a consistent direction: **5 is favorable; 0 is unfavorable**. Do not assign 
 | Problem severity | The target user experiences a costly, urgent or highly frustrating problem | The problem is minor or mostly cosmetic |
 | Problem frequency | The problem recurs often enough to justify repeated use | The problem is rare or one-time |
 | Reachable demand | Multiple credible signals show target users actively seek a solution, and a reachable segment is identified | Demand is speculative or no reachable segment is defined |
-| Differentiation | Evidence supports a clear advantage over current alternatives for the target segment | Existing alternatives solve the job equally well or better |
+| Differentiation | Evidence supports a clear advantage over current alternatives for the target segment | Existing alternatives solve the job equally well or better |\n| Competitive pressure | Few direct competitors dominate the same segment, or a reachable underserved niche is demonstrated | Strong alternatives already own the segment and are hard to displace |
 | Distribution access | A credible, affordable channel can reach the target audience and the operator can execute it | No credible path to the audience is known |
 | Monetization fit | The revenue model fits user intent, platform rules and demonstrated willingness to pay or legitimate ad-supported use | Monetization conflicts with user intent or has no credible path |
 | Retention potential | The need repeats and the product has a credible reason to be revisited | The value is mostly one-off with no repeat need |
