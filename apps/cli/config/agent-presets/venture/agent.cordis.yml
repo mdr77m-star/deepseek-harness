@@ -114,6 +114,11 @@
 # resolves `goals` on the host and an entry-local realm here would hide it. The
 # registry is keyed by session anyway, so one host instance serves every
 # session. What a preset chooses is whether its agent can call the goal tool.
+# Venture Operator keeps a durable session-local follow-up queue for reviews,
+# cohort checks, and experiments the user explicitly schedules.
+- id: schedule
+  name: '@deepseek-ai/dsh-schedule'
+
 - id: tool-goal
   name: '@deepseek-ai/dsh-tool-goal'
 
