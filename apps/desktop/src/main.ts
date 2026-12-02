@@ -2,7 +2,7 @@
  * Native Electron shell for the existing DeepSeek Harness Web IDE.
  *
  * The renderer is deliberately unprivileged. The existing dsh web profile
- * runs in an isolated Electron utility process, listens on an ephemeral
+ * runs in a standalone stock Node child process, listens on an ephemeral
  * loopback port, and exposes only the existing same-origin Web UI.
  */
 import { app, BrowserWindow, dialog, Menu, shell } from 'electron'
