@@ -39,9 +39,11 @@ Maintain these records:
 - `decision-log.md`: dated decision, evidence, alternatives, confidence, risk and reversal condition.
 - `launch-checklist.md`: product, policy, privacy, security, store/site, analytics, support, rollback and approval status.
 
-Use the project's existing conventions where they are better than this folder layout. Do not invent analytics values: mark uninstrumented metrics as unavailable.
+Use the bundled resources under `references/` and `templates/` as starting points. Copy a template into the project workspace only after checking that the target file does not exist; preserve user-authored material. Use the project's existing conventions where they are better than this folder layout. Do not invent analytics values: mark uninstrumented metrics as unavailable.
 
 ## AdMob and advertising business discipline
+
+For transparent arithmetic, copy `examples/admob-unit-economics.template.json` to a project-local assumptions file, fill it only with sourced or explicitly labelled scenario inputs, then run `node <resourceBase>/scripts/model-unit-economics.mjs --input <assumptions.json> --format markdown`. Use the exact absolute `<resourceBase>` supplied by the skill loader. Never invent missing inputs to make the script produce a positive result. The script calculates ad revenue, listed costs, contribution, break-even DAU, CAC, and optional LTV only from submitted values; it does not forecast demand.
 
 For an ad-supported app, model revenue as:
 
