@@ -5,8 +5,9 @@
 - Currency:
 - DAU:
 - Sessions per user per day:
-- Ad impressions per session:
-- Fill rate:
+- Ad requests per session:
+- Match rate / fill rate:
+- Show rate:
 - Realized eCPM:
 - Source report / date / country / format:
 - Other verified revenue:
