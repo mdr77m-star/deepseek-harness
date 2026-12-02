@@ -221,7 +221,7 @@ describe('the shipped Web composition', () => {
   it('supplies both shipped presets, and only those, from the system root', async () => {
     const listed = await ctx.agentPresets.list()
 
-    expect(listed.map(preset => preset.id).sort()).toEqual(['code', 'cordis', 'minimal', 'standard'])
+    expect(listed.map(preset => preset.id).sort()).toEqual(['code', 'cordis', 'minimal', 'standard', 'venture'])
     expect(listed.every(preset => preset.trust === 'system')).toBe(true)
     expect(ctx.agentPresets.defaultId).toBe('standard')
   })
@@ -363,8 +363,33 @@ describe('the shipped Web composition', () => {
     }
   })
 
+  it('gives Venture Operator a distinct business prompt, its own skill, and durable reminders', async () => {
+    const handle = await ctx.agents.create({
+      sessionId: SessionId(`preset-venture-${randomUUID()}`),
+      setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'venture').then(() => undefined),
+    })
+    try {
+      const assembly = await ctx.systemPrompt.assemble({ scope: handle.agent })
+      const prompt = assembly.sections.map(section => section.text).join('\n')
+      expect(prompt).toContain('Venture Operator')
+      expect(prompt).toContain('sustainable business performance')
+      expect(toolNames(ctx, handle.agent)).toEqual(expect.arrayContaining([
+        'bash', 'edit', 'read', 'write', 'web_search', 'skill',
+        'create_goal', 'update_goal', 'todo_write', 'workflow',
+        'schedule_create', 'schedule_list', 'schedule_delete',
+      ]))
+      const names = (await ctx.skills.list({ cwd: process.cwd(), scope: handle.agent })).map(skill => skill.name)
+      expect(names).toContain('venture-operator')
+      const loaded = await ctx.skills.get('venture-operator', { cwd: process.cwd(), scope: handle.agent })
+      expect(loaded?.content).toContain('The Venture Workspace')
+      expect(loaded?.content).toContain('AdMob and advertising business discipline')
+    } finally {
+      await handle.dispose()
+    }
+  })
+
   it('loads the shipped Android engineering skill in every full coding preset', async () => {
-    for (const presetId of ['standard', 'code', 'cordis']) {
+    for (const presetId of ['standard', 'code', 'cordis', 'venture']) {
       const handle = await ctx.agents.create({
         sessionId: SessionId(`preset-android-skill-${presetId}-${randomUUID()}`),
         setup: agentCtx => ctx.agentPresets.mount(agentCtx, presetId).then(() => undefined),
