@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
 import { ensureElectronRuntime, REPOSITORY_ROOT } from './electron-runtime.mjs'
+import { ensureNodeRuntime } from './node-runtime.mjs'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const APP_DIR = resolve(SCRIPT_DIR, '..')
@@ -21,10 +22,13 @@ async function main() {
       throw new Error('Missing build artifact: ' + file + '. Run "pnpm run build" and "pnpm --filter @deepseek-ai/dsh-desktop build" first.')
     }
   }
-  const runtime = await ensureElectronRuntime()
+  const [runtime, nodeRuntime] = await Promise.all([
+    ensureElectronRuntime(),
+    ensureNodeRuntime(),
+  ])
   const child = spawn(runtime.executable, [APP_DIR], {
     cwd: REPOSITORY_ROOT,
-    env: { ...process.env },
+    env: { ...process.env, DSH_DESKTOP_NODE_EXECUTABLE: nodeRuntime.executable },
     stdio: 'inherit',
     windowsHide: false,
   })
