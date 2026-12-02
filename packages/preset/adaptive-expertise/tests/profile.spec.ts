@@ -12,7 +12,7 @@ describe('adaptive expertise profile', () => {
   it('normalizes domain keys without collapsing distinct skill areas', () => {
     expect(normalizeExpertiseDomain('  Android Development ')).toBe('android-development')
     expect(normalizeExpertiseDomain('C++')).toBe('c++')
-    expect(normalizeExpertiseDomain('3D / Blender')).toBe('3d-/-blender')
+    expect(normalizeExpertiseDomain('3D / Blender')).toBe('3d-blender')
     expect(() => normalizeExpertiseDomain('')).toThrow()
   })
 
