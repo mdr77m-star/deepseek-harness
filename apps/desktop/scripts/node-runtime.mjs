@@ -69,6 +69,9 @@ function verifyRuntime(executable) {
 }
 
 export async function ensureNodeRuntime(platform = process.platform, arch = process.arch) {
+  if (process.versions.node !== NODE_VERSION) {
+    throw new Error('Desktop dependencies must be installed and built with Node.js ' + NODE_VERSION + '. Current Node.js is ' + process.versions.node + '. This keeps node-pty and other native addons on the same ABI as the bundled host.')
+  }
   assertTarget(platform, arch)
   const target = 'node-v' + NODE_VERSION + '-win-' + arch
   const cacheDirectory = join(CACHE_ROOT, target)
