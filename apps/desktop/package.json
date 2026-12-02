@@ -1,0 +1,23 @@
+{
+  "name": "@deepseek-ai/dsh-desktop",
+  "productName": "DeepSeek Harness",
+  "description": "Native desktop shell for DeepSeek Harness, using the existing local Web IDE and agent runtime.",
+  "version": "0.1.1-rc.2",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/main.js",
+  "files": [
+    "dist/**",
+    "splash.html",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "pnpm exec tsdown -c tsdown.config.ts",
+    "dev": "pnpm --dir ../.. run build && pnpm run build && node scripts/run-electron.mjs",
+    "package:win": "pnpm --dir ../.. run build && pnpm run build && node scripts/package-electron.mjs --platform win32 --arch x64"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh": "workspace:^"
+  }
+}
