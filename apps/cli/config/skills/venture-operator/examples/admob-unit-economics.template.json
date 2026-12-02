@@ -7,8 +7,9 @@
   "base": {
     "dailyActiveUsers": 0,
     "sessionsPerUserPerDay": 0,
-    "adImpressionsPerSession": 0,
+    "adRequestsPerSession": 0,
     "fillRate": 0,
+    "showRate": 0,
     "realizedEcpm": 0,
     "otherRevenuePerPeriod": 0,
     "acquisitionSpendPerPeriod": 0,
