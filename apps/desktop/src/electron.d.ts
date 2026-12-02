@@ -5,5 +5,4 @@ declare module 'electron' {
   export const dialog: any
   export const Menu: any
   export const shell: any
-  export const utilityProcess: any
 }
