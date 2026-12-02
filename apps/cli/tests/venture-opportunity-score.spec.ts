@@ -77,12 +77,12 @@ describe('Venture Operator opportunity scoring', () => {
     })
   })
 
-  it('rejects invalid ratings and duplicate idea ids', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-venture-opportunity-invalid-'))
+  it('rejects duplicate idea ids', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'dsh-venture-opportunity-duplicate-'))
     const input = join(root, 'ideas.json')
     await writeFile(input, JSON.stringify({
       ideas: [
-        { id: 'same', name: 'First', ratings: { problemSeverity: 6 } },
+        { id: 'same', name: 'First' },
         { id: 'same', name: 'Second' },
       ],
     }))
@@ -92,5 +92,19 @@ describe('Venture Operator opportunity scoring', () => {
     })
     expect(result.status).toBe(1)
     expect(result.stderr).toContain('Duplicate idea id: same')
+  })
+
+  it('rejects an out-of-range rating rather than silently ignoring it', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'dsh-venture-opportunity-rating-'))
+    const input = join(root, 'ideas.json')
+    await writeFile(input, JSON.stringify({
+      ideas: [{ id: 'bad-rating', name: 'Bad rating', ratings: { problemSeverity: 6 } }],
+    }))
+    const result = spawnSync(process.execPath, [SCORER, '--input', input, '--format', 'json'], {
+      encoding: 'utf8',
+      timeout: 10000,
+    })
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain('rating problemSeverity for bad-rating must be a number from 0 to 5')
   })
 })
