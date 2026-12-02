@@ -82,6 +82,10 @@
 # carries whatever the deployment registered globally (repository plugins).
 - id: skill-filesystem
   name: '@deepseek-ai/dsh-skill-filesystem'
+  config:
+    # First-party skills are shipped with the CLI; the existing environment
+    # bundle root remains independent and continues to support user bundles.
+    bundledSkillDirs: !!js "process.env.DSH_SHIPPED_SKILL_DIR ? [process.env.DSH_SHIPPED_SKILL_DIR] : []"
 
 - id: tool-skill
   name: '@deepseek-ai/dsh-tool-skill'
