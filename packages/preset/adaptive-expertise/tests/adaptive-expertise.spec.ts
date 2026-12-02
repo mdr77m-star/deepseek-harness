@@ -79,6 +79,11 @@ function openTurn(stub: StubAgent, source: MessageSource): number {
   return turn
 }
 
+/** Close the current turn after an isolated tool execution. */
+function closeTurn(root: StubAgent, turn: number): void {
+  root.session.append('turn/end', { turn, reason: { kind: 'completed' } })
+}
+
 /** Execute a registered tool as the current root agent. */
 async function runTool(
   ctx: Context,
@@ -87,14 +92,18 @@ async function runTool(
   args: unknown,
   source: MessageSource,
 ) {
-  openTurn(root, source)
-  return ctx.agents.withInitiator(root.agent, () => ctx.tools.execute({
-    signal: toolSignal,
-    callId: CallId(`adaptive-${name}-${root.session.events.length}`),
-    name,
-    arguments: args,
-    agent: root.agent,
-  }))
+  const turn = openTurn(root, source)
+  try {
+    return await ctx.agents.withInitiator(root.agent, () => ctx.tools.execute({
+      signal: toolSignal,
+      callId: CallId(`adaptive-${name}-${root.session.events.length}`),
+      name,
+      arguments: args,
+      agent: root.agent,
+    }))
+  } finally {
+    closeTurn(root, turn)
+  }
 }
 
 async function boot() {
