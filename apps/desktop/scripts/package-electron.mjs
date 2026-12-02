@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { access, cp, mkdir, readdir, rename, rm, stat } from 'node:fs/promises'
+import { access, cp, mkdir, rename, rm, stat } from 'node:fs/promises'
 import { constants } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
