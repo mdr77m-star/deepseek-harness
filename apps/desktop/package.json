@@ -14,8 +14,8 @@
   ],
   "scripts": {
     "build": "pnpm exec tsdown -c tsdown.config.ts",
-    "dev": "pnpm --dir ../.. run build && pnpm run build && node scripts/run-electron.mjs",
-    "package:win": "pnpm --dir ../.. run build && pnpm run build && node scripts/package-electron.mjs --platform win32 --arch x64"
+    "dev": "node scripts/node-runtime.mjs && pnpm --dir ../.. run build && pnpm run build && node scripts/run-electron.mjs",
+    "package:win": "node scripts/node-runtime.mjs && pnpm --dir ../.. run build && pnpm run build && node scripts/package-electron.mjs --platform win32 --arch x64"
   },
   "dependencies": {
     "@deepseek-ai/dsh": "workspace:^"
