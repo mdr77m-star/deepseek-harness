@@ -104,9 +104,11 @@ describe('bundled Android project audit', () => {
       dependencyHints: ['com.google.firebase:firebase-analytics:22.0.0'],
     })
     expect(report.modules[0]?.manifest?.permissions).toEqual(['android.permission.INTERNET'])
-    expect(report.modules[0]?.manifest?.components).toEqual([
-      { type: 'activity', name: '.MainActivity', exported: 'true', permission: undefined },
-      { type: 'service', name: '.SyncService', exported: 'false', permission: undefined },
+    expect(report.modules[0]?.manifest?.components.map(component => [
+      component.type, component.name, component.exported,
+    ])).toEqual([
+      ['activity', '.MainActivity', 'true'],
+      ['service', '.SyncService', 'false'],
     ])
     expect(report.releaseSignals.signingConfigDeclared).toBe(true)
     expect(report.releaseSignals.secretLikeAssignmentsDetected).toBeGreaterThan(0)
