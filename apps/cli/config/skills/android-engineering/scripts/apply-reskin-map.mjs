@@ -44,12 +44,27 @@ function assertMap(map) {
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       throw new Error(section + " must be an object")
     }
-    for (const [key, replacement] of Object.entries(value)) {
-      if (!key.trim() || typeof replacement !== "string" || replacement.length === 0) {
-        throw new Error(section + " entries require non-empty names and string values")
-      }
-      if (section === "colors" && !/^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(replacement)) {
-        throw new Error("Color " + key + " must use #RRGGBB or #AARRGGBB")
+  }
+  for (const [name, value] of Object.entries(map.colors ?? {})) {
+    if (!name.trim() || typeof value !== "string" || value.length === 0) {
+      throw new Error("colors entries require non-empty resource names and string values")
+    }
+    if (!/^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value)) {
+      throw new Error("Color " + name + " must use #RRGGBB or #AARRGGBB")
+    }
+  }
+  for (const [name, value] of Object.entries(map.strings ?? {})) {
+    if (!name.trim() || typeof value !== "string" || value.length === 0) {
+      throw new Error("strings entries require non-empty resource names and string values")
+    }
+  }
+  for (const [styleName, items] of Object.entries(map.styleItems ?? {})) {
+    if (!styleName.trim() || items === null || typeof items !== "object" || Array.isArray(items)) {
+      throw new Error("styleItems entries must map a non-empty style name to an item object")
+    }
+    for (const [itemName, value] of Object.entries(items)) {
+      if (!itemName.trim() || typeof value !== "string" || value.length === 0) {
+        throw new Error("styleItems." + styleName + " entries require non-empty item names and string values")
       }
     }
   }
