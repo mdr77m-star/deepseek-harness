@@ -5,7 +5,8 @@
  * runs in an isolated Electron utility process, listens on an ephemeral
  * loopback port, and exposes only the existing same-origin Web UI.
  */
-import { app, BrowserWindow, dialog, Menu, shell, utilityProcess } from 'electron'
+import { app, BrowserWindow, dialog, Menu, shell } from 'electron'
+import { fork } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
@@ -20,11 +21,12 @@ import type {
   DesktopHostReady,
 } from './host-protocol.ts'
 
-interface UtilityChild {
-  postMessage(message: unknown): void
-  kill(): void
+interface HostChild {
+  connected: boolean
+  send(message: unknown): boolean
+  kill(): boolean
   on(event: 'message', listener: (message: unknown) => void): this
-  on(event: 'exit', listener: (code: number) => void): this
+  on(event: 'exit', listener: (code: number | null, signal: NodeJS.Signals | null) => void): this
   on(event: 'error', listener: (error: Error) => void): this
   stdout?: { on(event: 'data', listener: (chunk: Buffer | string) => void): void }
   stderr?: { on(event: 'data', listener: (chunk: Buffer | string) => void): void }
@@ -44,7 +46,7 @@ const SHUTDOWN_TIMEOUT_MS = 8_000
 const require = createRequire(import.meta.url)
 
 let mainWindow: BrowserWindow | undefined
-let hostProcess: UtilityChild | undefined
+let hostProcess: HostChild | undefined
 let hostReady: DesktopHostReady | undefined
 let allowQuit = false
 let quitting = false
@@ -103,8 +105,20 @@ async function chooseWorkspace(defaultPath?: string): Promise<string | undefined
 
 function desktopHostEntry(): string {
   const packagePath = require.resolve('@deepseek-ai/dsh/package.json')
-  const candidate = join(dirname(packagePath), 'lib', 'desktop-host.js')
-  return candidate
+  return join(dirname(packagePath), 'lib', 'desktop-host.js')
+}
+
+function hostNodeExecutable(): string {
+  if (app.isPackaged) {
+    const resources = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath
+    if (resources === undefined) throw new Error('Electron did not expose its packaged resources directory.')
+    return join(resources, 'node', 'node.exe')
+  }
+  const configured = process.env.DSH_DESKTOP_NODE_EXECUTABLE
+  if (configured === undefined || configured.trim() === '') {
+    throw new Error('The desktop Node runtime is not configured. Run the desktop launcher so it can download and verify Node.js.')
+  }
+  return resolve(configured)
 }
 
 function reportChildOutput(stream: 'stdout' | 'stderr', chunk: Buffer | string): void {
@@ -112,16 +126,22 @@ function reportChildOutput(stream: 'stdout' | 'stderr', chunk: Buffer | string):
   if (value !== '') log('host ' + stream + ':', value)
 }
 
-function startUtilityHost(workspace: string): Promise<DesktopHostReady> {
+function startNodeHost(workspace: string): Promise<DesktopHostReady> {
   const startedAt = performance.now()
   const entry = desktopHostEntry()
-  log('starting isolated host for', workspace)
-  const child = utilityProcess.fork(entry, [], {
+  const nodeExecutable = hostNodeExecutable()
+  const environment = { ...process.env, DSH_DESKTOP: '1' }
+  delete environment.DSH_DESKTOP_NODE_EXECUTABLE
+  delete environment.ELECTRON_RUN_AS_NODE
+  log('starting stock Node host for', workspace)
+  const child = fork(entry, [], {
     cwd: workspace,
-    env: { ...process.env, DSH_DESKTOP: '1' },
-    stdio: 'pipe',
-    serviceName: 'DeepSeek Harness Agent Host',
-  }) as UtilityChild
+    env: environment,
+    execPath: nodeExecutable,
+    execArgv: [],
+    silent: true,
+    serialization: 'json',
+  }) as unknown as HostChild
   hostProcess = child
   child.stdout?.on('data', chunk => reportChildOutput('stdout', chunk))
   child.stderr?.on('data', chunk => reportChildOutput('stderr', chunk))
@@ -158,18 +178,19 @@ function startUtilityHost(workspace: string): Promise<DesktopHostReady> {
       }
     })
     child.on('error', error => finish(error))
-    child.on('exit', code => {
-      if (!settled) finish(new Error('Desktop host exited during startup (code ' + String(code) + ').'))
+    child.on('exit', (code, signal) => {
+      const status = code === null ? String(signal) : String(code)
+      if (!settled) finish(new Error('Desktop host exited during startup (code/signal ' + status + ').'))
       else if (!quitting && hostProcess === child) {
         hostProcess = undefined
         hostReady = undefined
-        void showHostFailure('The local coding host stopped unexpectedly (exit code ' + String(code) + ').')
+        void showHostFailure('The local coding host stopped unexpectedly (code/signal ' + status + ').')
       }
     })
   })
 }
 
-async function stopUtilityHost(): Promise<void> {
+async function stopNodeHost(): Promise<void> {
   const child = hostProcess
   hostProcess = undefined
   hostReady = undefined
@@ -183,13 +204,16 @@ async function stopUtilityHost(): Promise<void> {
       resolveStop()
     }
     const timeout = setTimeout(() => {
-      log('host did not stop gracefully; terminating isolated process')
+      log('host did not stop gracefully; terminating Node child')
       child.kill()
       finish()
     }, SHUTDOWN_TIMEOUT_MS)
     child.on('exit', finish)
     try {
-      child.postMessage({ type: 'shutdown' })
+      if (!child.connected || !child.send({ type: 'shutdown' })) {
+        child.kill()
+        finish()
+      }
     } catch {
       child.kill()
       finish()
@@ -198,7 +222,7 @@ async function stopUtilityHost(): Promise<void> {
 }
 
 async function showHostFailure(message: string): Promise<void> {
-  if (mainWindow === undefined || mainWindow.isDestroyed()) return
+  if (quitting || mainWindow === undefined || mainWindow.isDestroyed()) return
   await dialog.showMessageBox(mainWindow, {
     type: 'error',
     title: 'DeepSeek Harness host error',
@@ -268,7 +292,7 @@ async function connectWorkspace(workspace: string): Promise<void> {
   hostReady = ready
   const window = mainWindow
   if (window === undefined || window.isDestroyed()) {
-    await stopUtilityHost()
+    await stopNodeHost()
     return
   }
   await window.loadURL(ready.url)
@@ -295,7 +319,7 @@ async function openAnotherWorkspace(): Promise<void> {
     cancelId: 0,
   })
   if (result.response !== 1) return
-  await stopUtilityHost()
+  await stopNodeHost()
   await connectWorkspace(next)
 }
 
@@ -386,7 +410,7 @@ app.on('before-quit', (event: { preventDefault(): void }) => {
   event.preventDefault()
   if (quitting) return
   quitting = true
-  void stopUtilityHost().finally(() => {
+  void stopNodeHost().finally(() => {
     allowQuit = true
     app.quit()
   })
@@ -409,7 +433,7 @@ if (!singleInstance) {
   void app.whenReady().then(bootDesktop).catch(async (error: unknown) => {
     const message = error instanceof Error ? error.message : String(error)
     log('startup failed:', message)
-    await showHostFailure(message)
+    if (!quitting) await showHostFailure(message)
     app.quit()
   })
 }
