@@ -112,6 +112,7 @@ export async function ensureElectronRuntime(platform = process.platform, arch = 
     await extractArchive(archive, runtimeRoot, platform)
   } catch (error) {
     await rm(runtimeRoot, { recursive: true, force: true })
+    await rm(archive, { force: true })
     throw new Error('Could not extract the official Electron runtime. Ensure unzip or PowerShell is available.', { cause: error })
   }
   return { platform, arch, target, root: runtimeRoot, executable }
