@@ -1,0 +1,37 @@
+{
+  "asOf": "YYYY-MM-DD",
+  "targetMarket": "Country / language / segment",
+  "minimumEvidenceCoverage": 0.7,
+  "ideas": [
+    {
+      "id": "idea-one",
+      "name": "Name the opportunity",
+      "ratings": {
+        "problemSeverity": 0,
+        "problemFrequency": 0,
+        "reachableDemand": 0,
+        "differentiation": 0,
+        "distributionAccess": 0,
+        "monetizationFit": 0,
+        "retentionPotential": 0,
+        "buildFeasibility": 0,
+        "operatingSimplicity": 0,
+        "policySafety": 0
+      },
+      "evidence": {
+        "problemSeverity": {
+          "source": "URL or source reference",
+          "claim": "What this evidence actually supports",
+          "confidence": "low"
+        }
+      },
+      "disconfirmingEvidence": [
+        "What might prove this opportunity is not worth building"
+      ],
+      "assumptions": [
+        "What is still unvalidated"
+      ],
+      "nextExperiment": "Cheapest experiment that could change the decision"
+    }
+  ]
+}
