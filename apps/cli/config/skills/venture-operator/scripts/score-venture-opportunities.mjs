@@ -62,6 +62,12 @@ function normalizeIdea(idea, weights, minimumCoverage) {
   if (typeof idea.name !== "string" || !idea.name.trim()) throw new Error("Idea " + idea.id + " needs a name")
   const ratings = idea.ratings ?? {}
   const evidence = idea.evidence ?? {}
+  if (ratings === null || typeof ratings !== "object" || Array.isArray(ratings)) {
+    throw new Error("ratings for " + idea.id + " must be an object")
+  }
+  if (evidence === null || typeof evidence !== "object" || Array.isArray(evidence)) {
+    throw new Error("evidence for " + idea.id + " must be an object")
+  }
   let scoredWeight = 0
   let weightedPoints = 0
   const factorResults = []
@@ -69,7 +75,8 @@ function normalizeIdea(idea, weights, minimumCoverage) {
     const weight = weights.values[factor]
     const raw = ratings[factor]
     const proof = evidence[factor]
-    const validRating = typeof raw === "number" && Number.isFinite(raw) && raw >= 0 && raw <= 5
+    if (raw !== undefined) finiteRange(raw, 0, 5, "rating " + factor + " for " + idea.id)
+    const validRating = raw !== undefined
     const hasEvidence = proof !== null && typeof proof === "object"
       && typeof proof.source === "string" && proof.source.trim().length > 0
       && typeof proof.claim === "string" && proof.claim.trim().length > 0
