@@ -5,7 +5,7 @@ The desktop app is a native Electron shell around the existing DeepSeek Harness 
 ## Architecture
 
 - **Electron main process** owns the native window, folder chooser, menu, external-link routing and app lifecycle.
-- **Electron utility process** runs the existing dsh web profile in a separate Node process. The host binds only to 127.0.0.1 on an OS-selected port and reports its URL through the utility-process message channel.
+- **Stock Node child process** runs the existing dsh web profile using the pinned official Node 24.23.0 runtime. The host binds only to 127.0.0.1 on an OS-selected port and reports its URL over the standard child-process IPC channel. This preserves the Node ABI expected by native dependencies such as node-pty.
 - **Renderer** loads the same-origin local Web UI. It has no Node integration, uses context isolation and Chromium sandboxing, and has no preload bridge.
 - **Host shutdown** is requested over IPC and waits for the existing profile's graceful process shutdown. A bounded timeout terminates the child only if graceful disposal does not finish.
 - **Project selection** changes the host working directory. Session history and user settings stay in the normal DSH home directory, separate from the selected project.
@@ -14,7 +14,7 @@ The renderer trusts only the exact loopback URL received from the isolated host.
 
 ## Development
 
-Requirements: Windows, the repository's supported Node version, pnpm 11.7.0 and the normal repository build prerequisites.
+Requirements: Windows x64, Node.js 24.23.0 exactly, pnpm 11.7.0 and the normal repository build prerequisites. Install dependencies and build with Node 24.23.0 so native addons such as node-pty match the bundled host runtime.
 
 ~~~powershell
 pnpm install
@@ -50,4 +50,4 @@ The shell intentionally adds no Monaco or other heavyweight editor dependency. T
 
 ## Platform support
 
-The first portable packaging target is Windows x64, matching the initial development machine target. Electron runtime downloads are pinned and platform/architecture-aware for local development, but macOS/Linux packaging and tests have not been verified by this increment.
+The first portable packaging target is Windows x64, matching the initial development machine target. The initial desktop runtime and packaging target is Windows x64. macOS/Linux packaging and tests have not been verified by this increment.
