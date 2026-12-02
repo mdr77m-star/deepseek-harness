@@ -9,8 +9,9 @@ import { resolve } from 'node:path'
 const BASE_REQUIRED = [
   'dailyActiveUsers',
   'sessionsPerUserPerDay',
-  'adImpressionsPerSession',
+  'adRequestsPerSession',
   'fillRate',
+  'showRate',
   'realizedEcpm',
 ]
 const OPTIONAL_NUMBERS = [
@@ -54,6 +55,7 @@ function normalizeScenario(source, defaults, name) {
     scenario[key] = numberAt(scenario, key)
   }
   if (scenario.fillRate > 1) throw new Error('fillRate must be between 0 and 1')
+  if (scenario.showRate > 1) throw new Error('showRate must be between 0 and 1')
   for (const key of OPTIONAL_NUMBERS) {
     scenario[key] = numberAt(scenario, key, 0)
   }
@@ -70,8 +72,9 @@ function calculateScenario(config, name, input) {
   const days = config.periodDays
   const adImpressions = input.dailyActiveUsers
     * input.sessionsPerUserPerDay
-    * input.adImpressionsPerSession
+    * input.adRequestsPerSession
     * input.fillRate
+    * input.showRate
     * days
   const adRevenue = adImpressions * input.realizedEcpm / 1000
   const otherRevenue = input.otherRevenuePerPeriod
@@ -81,8 +84,9 @@ function calculateScenario(config, name, input) {
     + input.otherOperatingCostPerPeriod
   const contribution = totalRevenue - totalCosts
   const dailyAdRevenuePerDau = input.sessionsPerUserPerDay
-    * input.adImpressionsPerSession
+    * input.adRequestsPerSession
     * input.fillRate
+    * input.showRate
     * input.realizedEcpm / 1000
   const breakEvenRequiredRevenue = Math.max(0, totalCosts - otherRevenue)
   const breakEvenDau = dailyAdRevenuePerDau > 0
@@ -171,7 +175,7 @@ function help() {
     'Usage: node model-unit-economics.mjs --input <assumptions.json> [--format markdown|json]',
     '',
     'Required base values: dailyActiveUsers, sessionsPerUserPerDay,',
-    'adImpressionsPerSession, fillRate (0..1), realizedEcpm.',
+    'adRequestsPerSession, fillRate (0..1), showRate (0..1), realizedEcpm.',
     'Optional scenarios override base values; only explicitly supplied values are used.',
     '',
   ].join('\n'))
@@ -203,11 +207,11 @@ async function main() {
     periodDays,
     evidenceQuality: raw.evidenceQuality ?? 'not stated — distinguish measured values from assumptions',
     realizedEcpmSource: raw.realizedEcpmSource ?? null,
-    formula: 'DAU × sessions/user/day × ad impressions/session × fill rate × days × realized eCPM ÷ 1000',
+    formula: 'DAU × sessions/user/day × ad requests/session × fill rate × show rate × days × realized eCPM ÷ 1000',
     scenarios: scenarios.map(item => calculateScenario({ currency, periodDays }, item.name, item.values)),
     excludedItems: [
       'The model does not predict installs, DAU growth, retention, eCPM, fill rate, conversion, or future demand.',
-      'The model does not assume all ad requests become impressions; fill rate is an explicit supplied input.',
+      'The model does not assume all ad requests become matched requests or served impressions; fill rate and show rate are explicit supplied inputs.',
       'Taxes, payment/store fees, refunds, salaries, support, legal costs, currency conversion and omitted costs are not included unless placed in the listed cost inputs.',
       'Use finalized publisher earnings for reporting; estimated ad revenue may be adjusted for invalid traffic and other reconciliation.',
       'LTV is calculated only when both monthlyContributionPerActiveUser and expectedLifetimeMonths are supplied.',
