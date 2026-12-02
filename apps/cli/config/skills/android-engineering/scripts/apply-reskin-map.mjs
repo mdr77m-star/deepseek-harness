@@ -186,6 +186,7 @@ async function main() {
       edits.push({
         path: relative(options.root, file).split(sep).join("/"),
         changed: matched,
+        source,
         next,
       })
     }
@@ -196,7 +197,26 @@ async function main() {
     if (!seen.has(key)) missing.push({ kind: operation.kind, name: operation.name })
   }
   if (options.apply) {
-    for (const edit of edits) await writeFile(join(options.root, edit.path), edit.next, "utf8")
+    const attempted = []
+    try {
+      for (const edit of edits) {
+        attempted.push(edit)
+        await writeFile(join(options.root, edit.path), edit.next, "utf8")
+      }
+    } catch (error) {
+      const rollbackFailures = []
+      for (const edit of attempted.reverse()) {
+        try {
+          await writeFile(join(options.root, edit.path), edit.source, "utf8")
+        } catch {
+          rollbackFailures.push(edit.path)
+        }
+      }
+      const detail = rollbackFailures.length
+        ? " Rollback could not restore: " + rollbackFailures.join(", ")
+        : " Previously written files were restored."
+      throw new Error("Reskin map application failed." + detail, { cause: error })
+    }
   }
 
   const report = {
