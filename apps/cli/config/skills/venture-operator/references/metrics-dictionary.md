@@ -20,9 +20,9 @@ Use these definitions consistently. Record the data source, time window, cohort,
 
 ## Ad revenue equation
 
-ad revenue = DAU × sessions/user/day × ad impressions/session × fill rate × realized eCPM ÷ 1000 × days
+ad revenue = DAU × sessions/user/day × ad requests/session × match rate × show rate × realized eCPM ÷ 1000 × days
 
-Use actual publisher reports for eCPM, matched requests, impressions and finalized earnings. If requests, fill rate or show rate are mixed across formats, do not multiply them again without reconciling the definitions; use impressions directly where the source already reports them.
+Use actual publisher reports for eCPM, matched requests, impressions and finalized earnings. Use consistent denominators for one format and cohort: match rate is matched requests divided by eligible requests; show rate is served impressions divided by matched requests. If the source already reports served impressions, use that count directly rather than multiplying it by match and show rates again.
 
 ## Guardrails
 
