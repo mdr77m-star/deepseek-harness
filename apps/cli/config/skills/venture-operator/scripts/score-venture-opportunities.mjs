@@ -7,16 +7,17 @@ import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 
 const DEFAULT_WEIGHTS = {
-  problemSeverity: 0.12,
-  problemFrequency: 0.10,
-  reachableDemand: 0.12,
-  differentiation: 0.10,
-  distributionAccess: 0.15,
-  monetizationFit: 0.12,
-  retentionPotential: 0.12,
+  problemSeverity: 0.11,
+  problemFrequency: 0.09,
+  reachableDemand: 0.11,
+  differentiation: 0.11,
+  competitivePressure: 0.07,
+  distributionAccess: 0.14,
+  monetizationFit: 0.11,
+  retentionPotential: 0.11,
   buildFeasibility: 0.07,
-  operatingSimplicity: 0.05,
-  policySafety: 0.05,
+  operatingSimplicity: 0.04,
+  policySafety: 0.04,
 }
 const FACTORS = Object.keys(DEFAULT_WEIGHTS)
 const CONFIDENCE = new Set(["high", "medium", "low"])
