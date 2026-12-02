@@ -151,6 +151,7 @@ describe('adaptive expertise integration', () => {
       observations: 1,
       duplicate: false,
     })
+    expect((bench.ctx.get('settings') as MemorySettings).doc['adaptive-expertise']).toBeDefined()
 
     const saved = await runTool(
       bench.ctx,
