@@ -27,7 +27,7 @@ describe('Venture Operator workspace initializer', () => {
       overwritten: string[]
     }
     expect(firstReport.created).toHaveLength(8)
-    expect(firstReport.preserved).toEqual(['decision-log.md'])
+    expect(firstReport.preserved).toEqual(['decision-log.md', 'venture-brief.md'])
     expect(firstReport.overwritten).toEqual([])
     expect(await readFile(join(destination, 'venture-brief.md'), 'utf8')).toBe('# Existing brief\n')
     expect(await readFile(join(destination, 'decision-log.md'), 'utf8')).toBe('# User decisions\n')
@@ -39,7 +39,7 @@ describe('Venture Operator workspace initializer', () => {
     expect(second.status).toBe(0)
     const secondReport = JSON.parse(second.stdout) as { created: string[]; preserved: string[] }
     expect(secondReport.created).toEqual([])
-    expect(secondReport.preserved).toHaveLength(9)
+    expect(secondReport.preserved).toHaveLength(10)
   })
 
   it('rejects a destination outside the project root', async () => {
