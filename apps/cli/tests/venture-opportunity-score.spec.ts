@@ -16,6 +16,7 @@ describe('Venture Operator opportunity scoring', () => {
       'problemFrequency',
       'reachableDemand',
       'differentiation',
+      'competitivePressure',
       'distributionAccess',
       'monetizationFit',
       'retentionPotential',
@@ -65,7 +66,7 @@ describe('Venture Operator opportunity scoring', () => {
     expect(report.ranking[0]).toMatchObject({
       id: 'strong',
       score: 4,
-      evidenceCoverage: 83,
+      evidenceCoverage: 85,
       status: 'candidate-for-validation',
       disconfirmingEvidence: ['Competitor may already solve the problem'],
     })
