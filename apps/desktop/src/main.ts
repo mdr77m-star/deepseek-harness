@@ -188,7 +188,12 @@ async function stopUtilityHost(): Promise<void> {
       finish()
     }, SHUTDOWN_TIMEOUT_MS)
     child.on('exit', finish)
-    child.postMessage({ type: 'shutdown' })
+    try {
+      child.postMessage({ type: 'shutdown' })
+    } catch {
+      child.kill()
+      finish()
+    }
   })
 }
 
@@ -223,8 +228,10 @@ function installNavigationGuards(window: BrowserWindow): void {
     event.preventDefault()
     void openExternal(url)
   })
-  window.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => {
-    callback(false)
+  window.webContents.session.setPermissionRequestHandler((_contents, permission, callback) => {
+    // The local IDE can copy selected code and paths. Clipboard reads, camera,
+    // microphone, geolocation, notifications and every other permission stay denied.
+    callback(permission === 'clipboard-sanitized-write')
   })
   window.webContents.on('will-attach-webview', event => {
     event.preventDefault()
@@ -297,7 +304,7 @@ function installMenu(): void {
     {
       label: 'File',
       submenu: [
-        { label: 'Open Project…', accelerator: 'CmdOrCtrl+O', click: () => { void openAnotherWorkspace() } },
+        { label: 'Open Project…', accelerator: 'CmdOrCtrl+O', click: () => { void openAnotherWorkspace().catch(showHostFailure) } },
         { type: 'separator' },
         { role: 'quit', label: 'Quit DeepSeek Harness' },
       ],
@@ -360,6 +367,8 @@ function createMainWindow(): BrowserWindow {
 
 async function bootDesktop(): Promise<void> {
   launchStartedAt = performance.now()
+  app.setName('DeepSeek Harness')
+  if (process.platform === 'win32') app.setAppUserModelId('com.deepseekai.harness')
   const window = createMainWindow()
   mainWindow = window
   await window.loadFile(SPLASH_PATH)
