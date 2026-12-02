@@ -51,9 +51,13 @@ async function assertBuild(files) {
 
 async function main() {
   const options = parseArgs(process.argv.slice(2))
-  if (process.platform !== 'win32') {\n    throw new Error('Build the Windows portable package on Windows so native archive permissions and launcher behavior can be verified.')\n  }\n  const runtime = await ensureElectronRuntime(options.platform, options.arch)
+  if (process.platform !== 'win32') {
+    throw new Error('Build the Windows portable package on Windows so native archive permissions and launcher behavior can be verified.')
+  }
+  const runtime = await ensureElectronRuntime(options.platform, options.arch)
   const bundleDir = join(OUTPUT_ROOT, options.platform + '-' + options.arch)
-  const appName = 'DeepSeek Harness'\n  const portableFolder = 'DeepSeekHarness'
+  const appName = 'DeepSeek Harness'
+  const portableFolder = 'DeepSeekHarness'
   const portableDir = join(bundleDir, portableFolder)
   const resourcesDir = join(portableDir, 'resources')
   const deployedAppDir = join(resourcesDir, 'app')
