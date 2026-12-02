@@ -33,7 +33,7 @@ async function main() {
     process.exitCode = 1
   })
   child.once('exit', (code, signal) => {
-    process.exitCode = code ?? (signal === null ? 1 : 0)
+    process.exitCode = code ?? 1
   })
 }
 
