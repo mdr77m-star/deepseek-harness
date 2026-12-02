@@ -23,7 +23,7 @@
   - list:
     - listitem:
       - 'button "当前使用: 标准模式" [disabled] [pressed]':
-        - text: 标准模式 内置 当前使用 功能完整的编码 Agent，支持文件编辑、Shell、文件与网页检索、Skills、计划、目标、子代理和工作流。
+        - text: 标准模式 内置 当前使用 功能完整的编码 Agent，支持文件编辑、Shell、文件与网页检索、Skills、计划、目标、子代理、工作流，以及 Android 工程能力。
         - code: standard
       - 'button "查看: 标准模式"':
         - img
@@ -59,6 +59,16 @@
         - img
         - text: 查看
       - 'button "复制: 创造模式"':
+        - img
+        - text: 复制
+    - listitem:
+      - 'button "设为默认: 创业者模式"':
+        - text: 创业者模式 内置 以创业者方式运营产品与增长：研究市场机会、验证需求、开发应用和网站、测算单位经济模型、制定营销计划，并依据真实指标持续改进。
+        - code: venture
+      - 'button "查看: 创业者模式"':
+        - img
+        - text: 查看
+      - 'button "复制: 创业者模式"':
         - img
         - text: 复制
   - heading "自定义" [level=3]
