@@ -47,7 +47,7 @@ For transparent arithmetic, copy `examples/admob-unit-economics.template.json` t
 
 For an ad-supported app, model revenue as:
 
-`ad revenue = DAU × sessions/user/day × ad impressions/session × fill rate × realized eCPM ÷ 1000 × days`
+`ad revenue = DAU × sessions/user/day × ad requests/session × match rate × show rate × realized eCPM ÷ 1000 × days`
 
 This is a scenario model, not an earnings promise. Use the publisher's actual AdMob reports when available; distinguish ad requests, matched requests, impressions, show rate, estimated earnings, finalized earnings, eCPM, and invalid-traffic adjustments. An eCPM measured in one country, format, season, or app is not automatically transferable to another.
 
