@@ -1,10 +1,10 @@
 import { defineConfig } from 'tsdown'
 
 /**
- * The dsh CLI ships its `bin` plus an isolated desktop utility-process entry.
+ * The dsh CLI ships its `bin` plus an standalone desktop child-process entry.
  * The root tsdown builds only the TypeScript output under `lib/types`; these
  * entries bundle into `lib/bin.js` and `lib/desktop-host.js`. The latter is
- * loaded only by Electron's utility process and is not the public CLI command.
+ * launched by the Electron shell using the stock Node runtime and is not the public CLI command.
  * Declarations come from `tsc -b` (dts: false), matching every package.
  */
 export default defineConfig({
