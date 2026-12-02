@@ -3,7 +3,7 @@
  * multi-platform binary package to the workspace dependency graph.
  */
 import { createWriteStream } from 'node:fs'
-import { chmod, copyFile, mkdir, rename, rm, stat } from 'node:fs/promises'
+import { chmod, mkdir, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Readable } from 'node:stream'
@@ -114,7 +114,6 @@ export async function ensureElectronRuntime(platform = process.platform, arch = 
     await rm(runtimeRoot, { recursive: true, force: true })
     throw new Error('Could not extract the official Electron runtime. Ensure unzip or PowerShell is available.', { cause: error })
   }
-  await copyFile(archive, archive)
   return { platform, arch, target, root: runtimeRoot, executable }
 }
 
