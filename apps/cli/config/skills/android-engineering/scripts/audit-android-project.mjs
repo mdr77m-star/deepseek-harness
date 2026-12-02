@@ -80,9 +80,9 @@ function escaped(value) {
 function pluginVersion(text, pluginId) {
   const id = escaped(pluginId)
   return firstMatch(text, [
-    new RegExp('id\\s*\\(\\s*["\\']' + id + '["\\']\\s*\\)\\s*version\\s*["\\']([^"\\']+)["\\']'),
-    new RegExp('id\\s+["\\']' + id + '["\\']\\s+version\\s+["\\']([^"\\']+)["\\']'),
-    new RegExp('classpath\\s*\\(\\s*["\\']' + id + ':[^:"\\']+:([^"\\']+)["\\']\\s*\\)'),
+    new RegExp("id\\s*\\(\\s*[\"']" + id + "[\"']\\s*\\)\\s*version\\s*[\"']([^\"']+)[\"']"),
+    new RegExp("id\\s+[\"']" + id + "[\"']\\s+version\\s+[\"']([^\"']+)[\"']"),
+    new RegExp("classpath\\s*\\(\\s*[\"']" + id + ":[^:\"']+:([^\"']+)[\"']\\s*\\)"),
   ])
 }
 
@@ -116,9 +116,9 @@ function parseVersionCatalog(text) {
 function dslValue(text, key) {
   const keyName = escaped(key)
   return firstMatch(text, [
-    new RegExp('\\b' + keyName + '\\s*=\\s*["\\']?([^"\\'\\s,)]+)'),
-    new RegExp('\\b' + keyName + '\\s*\\(\\s*["\\']?([^"\\'\\s,)]+)'),
-    new RegExp('\\b' + keyName + '\\s+["\\']?([^"\\'\\s,)]+)'),
+    new RegExp("\\b" + keyName + "\\s*=\\s*[\"']?([^\"'\\s,)]+)"),
+    new RegExp("\\b" + keyName + "\\s*\\(\\s*[\"']?([^\"'\\s,)]+)"),
+    new RegExp("\\b" + keyName + "\\s+[\"']?([^\"'\\s,)]+)"),
   ])
 }
 
@@ -280,10 +280,12 @@ async function audit(root, includeEnvironment) {
     const path = buildPaths[index]
     const text = buildTexts[index] ?? ''
     const relativeDir = relativePath(dirname(path)) || '.'
-    const manifestPath = manifestPaths.find(item => relativePath(item).startsWith(relativeDir === '.' ? '' : relativeDir + '/'))
+    const expectedManifest = relativeDir === '.' ? 'src/main/AndroidManifest.xml' : relativeDir + '/src/main/AndroidManifest.xml'
+    const manifestPath = manifestPaths.find(item => relativePath(item) === expectedManifest)
     const manifest = manifestPath ? parseManifest(await readText(manifestPath)) : undefined
-    const isAndroid = /com\.android\.(?:application|library|dynamic-feature)|com\.android\.tools\.build:gradle/.test(text)
-      || manifest !== undefined
+    const declaresAndroidPlugin = /com\.android\.(?:application|library|dynamic-feature)|com\.android\.tools\.build:gradle/.test(text)
+    const isConventionOrRootDeclaration = /\bapply\s+false\b/.test(text) && manifest === undefined
+    const isAndroid = (declaresAndroidPlugin && !isConventionOrRootDeclaration) || manifest !== undefined
     if (!isAndroid) continue
     modules.push({
       path: relativeDir,
