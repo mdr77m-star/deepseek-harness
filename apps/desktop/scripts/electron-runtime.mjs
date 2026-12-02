@@ -14,6 +14,10 @@ export const ELECTRON_VERSION = '45.6.0'
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 export const REPOSITORY_ROOT = resolve(SCRIPT_DIR, '../../..')
 const CACHE_ROOT = join(REPOSITORY_ROOT, '.cache')
+const ELECTRON_ARCHIVE_SHA256 = {
+  x64: 'db3d574a51ccedc5b113002b364a9f5d89def2764dc42f9c3bbcf4fb49759ce9',
+  arm64: '288806c8f5c58faa94ae76c2df8f607972d3a5125e25a929b0b8f9a6d9c1e04e',
+}
 
 function targetName(platform, arch) {
   const platformNames = { win32: 'win32', darwin: 'darwin', linux: 'linux' }
@@ -43,6 +47,14 @@ function run(command, args, options = {}) {
   if (result.status !== 0) {
     throw new Error(command + ' failed with exit code ' + String(result.status ?? result.signal))
   }
+}
+
+async function sha256File(path) {
+  const { createHash } = await import('node:crypto')
+  const { createReadStream } = await import('node:fs')
+  const hash = createHash('sha256')
+  for await (const chunk of createReadStream(path)) hash.update(chunk)
+  return hash.digest('hex')
 }
 
 async function downloadArchive(url, destination) {
@@ -106,6 +118,15 @@ export async function ensureElectronRuntime(platform = process.platform, arch = 
   } catch {
     process.stdout.write('[desktop] Downloading Electron ' + ELECTRON_VERSION + ' for ' + platform + '-' + arch + '\n')
     await downloadArchive(downloadUrl, archive)
+  }
+
+  if (platform !== 'win32' || ELECTRON_ARCHIVE_SHA256[arch] === undefined) {
+    throw new Error('A verified Electron release digest is not configured for this desktop target.')
+  }
+  const actualHash = await sha256File(archive)
+  if (actualHash !== ELECTRON_ARCHIVE_SHA256[arch]) {
+    await rm(archive, { force: true })
+    throw new Error('Electron runtime archive SHA-256 mismatch. The archive was discarded.')
   }
 
   try {
