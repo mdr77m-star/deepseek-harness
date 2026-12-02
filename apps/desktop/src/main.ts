@@ -132,7 +132,6 @@ function startUtilityHost(workspace: string): Promise<DesktopHostReady> {
       if (settled) return
       settled = true
       clearTimeout(timeout)
-      child.on('message', () => undefined)
       if (error !== undefined) rejectReady(error)
       else if (ready !== undefined) {
         log('host ready in', Math.round(performance.now() - startedAt) + ' ms')
@@ -212,6 +211,13 @@ function installNavigationGuards(window: BrowserWindow): void {
     return { action: 'deny' }
   })
   window.webContents.on('will-navigate', (event, url) => {
+    if (url.startsWith('file://')) {
+      try {
+        if (resolve(fileURLToPath(url)) === resolve(SPLASH_PATH)) return
+      } catch {
+        // Malformed file URL: it is not the trusted static splash document.
+      }
+    }
     const origin = hostReady === undefined ? '' : new URL(hostReady.url).origin
     if (origin !== '' && isSameOriginNavigation(url, origin)) return
     event.preventDefault()
@@ -354,8 +360,9 @@ function createMainWindow(): BrowserWindow {
 
 async function bootDesktop(): Promise<void> {
   launchStartedAt = performance.now()
-  mainWindow = createMainWindow()
-  void mainWindow.loadFile(SPLASH_PATH)
+  const window = createMainWindow()
+  mainWindow = window
+  await window.loadFile(SPLASH_PATH)
   installMenu()
   const workspace = await selectInitialWorkspace()
   if (workspace === undefined) {
