@@ -39,7 +39,7 @@ Maintain these records:
 - `decision-log.md`: dated decision, evidence, alternatives, confidence, risk and reversal condition.
 - `launch-checklist.md`: product, policy, privacy, security, store/site, analytics, support, rollback and approval status.
 
-Use the bundled resources under `references/` and `templates/` as starting points. To scaffold the default `docs/venture/` folder safely, run `node <resourceBase>/scripts/init-venture-workspace.mjs --root "<workspace>" --destination docs/venture --format markdown`. It creates missing templates only and never overwrites existing files. For an isolated workspace use a relative destination such as `.venture`; the script refuses destinations outside the project root. Use the project's existing conventions where they are better than this folder layout. Do not invent analytics values: mark uninstrumented metrics as unavailable.
+Use the bundled scoring guide at `references/opportunity-scoring-rubric.md` and the other resources under `references/` and `templates/` as starting points. To scaffold the default `docs/venture/` folder safely, run `node <resourceBase>/scripts/init-venture-workspace.mjs --root "<workspace>" --destination docs/venture --format markdown`. It creates missing templates only and never overwrites existing files. For an isolated workspace use a relative destination such as `.venture`; the script refuses destinations outside the project root. Use the project's existing conventions where they are better than this folder layout. Do not invent analytics values: mark uninstrumented metrics as unavailable.
 
 ## AdMob and advertising business discipline
 
@@ -49,7 +49,7 @@ For an ad-supported app, model revenue as:
 
 `ad revenue = DAU × sessions/user/day × ad requests/session × match rate × show rate × realized eCPM ÷ 1000 × days`
 
-This is a scenario model, not an earnings promise. Use the publisher's actual AdMob reports when available; distinguish ad requests, matched requests, impressions, show rate, estimated earnings, finalized earnings, eCPM, and invalid-traffic adjustments. An eCPM measured in one country, format, season, or app is not automatically transferable to another.
+This is a scenario model, not an earnings promise. The inputs mean eligible ad requests per session, match rate (matched requests divided by eligible requests), and show rate (served impressions divided by matched requests). Use the publisher's actual AdMob reports when available; distinguish ad requests, matched requests, impressions, show rate, estimated earnings, finalized earnings, eCPM, and invalid-traffic adjustments. When the report already supplies served impressions, use those directly and do not multiply them by match/show rates again. An eCPM measured in one country, format, season, or app is not automatically transferable to another.
 
 Track at minimum:
 - acquisition: store impressions, listing visitors, install conversion, source/keyword;
