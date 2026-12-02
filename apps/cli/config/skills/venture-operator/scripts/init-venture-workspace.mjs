@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url"
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const TEMPLATE_DIR = resolve(SCRIPT_DIR, "../templates")
 const TEMPLATE_FILES = [
+  "venture-brief.md",
   "market-evidence.md",
   "assumptions.md",
   "unit-economics.md",
