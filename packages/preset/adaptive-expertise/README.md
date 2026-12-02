@@ -37,6 +37,6 @@ The plugin contributes a dynamic system-prompt section at order 45 and two tools
 ## Known Limitations and Deferred Work
 
 - Evidence assessment is performed by the model, not by a separate behavioral classifier. An inaccurate model assessment can still produce an inaccurate profile; users can correct or remove entries through the settings document.
-- The current profile is shared by all projects under one harness home. A later iteration may add project-specific skill context without losing the global domain history.
+- The profile is scoped to one harness home, which is treated as one local user identity. A multi-account server must provision a separate harness home per account; sharing one home would also share the expertise profile. A later iteration may add project-specific skill context without losing the global domain history.
 - Concurrent writes are serialized within one process. The settings provider protects file writes across processes, but two independent processes updating the same expertise namespace at exactly the same time may still require a future revision-aware merge.
 - The first version changes explanation depth and autonomy guidance; it does not yet infer skill from compiler telemetry, run hidden assessments, or create a separate learning curriculum.
