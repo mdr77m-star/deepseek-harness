@@ -258,6 +258,7 @@
   config:
     customSkillDirs:
       - !!js "process.getBuiltinModule('node:url').fileURLToPath(new URL('skills/', baseUrl))"
+    bundledSkillDirs: !!js "process.env.DSH_SHIPPED_SKILL_DIR ? [process.env.DSH_SHIPPED_SKILL_DIR] : []"
 
 - id: tool-skill
   name: '@deepseek-ai/dsh-tool-skill'
