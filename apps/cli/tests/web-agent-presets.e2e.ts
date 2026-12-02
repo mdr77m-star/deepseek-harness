@@ -363,23 +363,25 @@ describe('the shipped Web composition', () => {
     }
   })
 
-  it('loads the shipped Android engineering skill for standard agents', async () => {
-    const handle = await ctx.agents.create({
-      sessionId: SessionId(`preset-android-skill-${randomUUID()}`),
-      setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
-    })
-    try {
-      const scoped = await ctx.skills.list({ cwd: process.cwd(), scope: handle.agent })
-      expect(scoped.map(skill => skill.name)).toContain('android-engineering')
-      const loaded = await ctx.skills.get('android-engineering', {
-        cwd: process.cwd(),
-        scope: handle.agent,
+  it('loads the shipped Android engineering skill in every full coding preset', async () => {
+    for (const presetId of ['standard', 'code', 'cordis']) {
+      const handle = await ctx.agents.create({
+        sessionId: SessionId(`preset-android-skill-${presetId}-${randomUUID()}`),
+        setup: agentCtx => ctx.agentPresets.mount(agentCtx, presetId).then(() => undefined),
       })
-      expect(loaded).toMatchObject({ name: 'android-engineering', source: 'bundled' })
-      expect(loaded?.content).toContain('No emulator.')
-      expect(toolNames(ctx, handle.agent)).toContain('skill')
-    } finally {
-      await handle.dispose()
+      try {
+        const scoped = await ctx.skills.list({ cwd: process.cwd(), scope: handle.agent })
+        expect(scoped.map(skill => skill.name), presetId).toContain('android-engineering')
+        const loaded = await ctx.skills.get('android-engineering', {
+          cwd: process.cwd(),
+          scope: handle.agent,
+        })
+        expect(loaded, presetId).toMatchObject({ name: 'android-engineering', source: 'bundled' })
+        expect(loaded?.content).toContain('No emulator.')
+        expect(toolNames(ctx, handle.agent), presetId).toContain('skill')
+      } finally {
+        await handle.dispose()
+      }
     }
   })
 
