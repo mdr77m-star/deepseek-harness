@@ -374,6 +374,10 @@
     - id: tool-goal
       name: '@deepseek-ai/dsh-tool-goal'
 
+    # Per-domain evidence-backed skill adaptation for all agents and projects.
+    - id: adaptive-expertise
+      name: '@deepseek-ai/dsh-adaptive-expertise'
+
     # Fresh-agent Ralph iteration over a build-time-fixed script.
     - id: tool-ralph
       name: '@deepseek-ai/dsh-tool-ralph'
