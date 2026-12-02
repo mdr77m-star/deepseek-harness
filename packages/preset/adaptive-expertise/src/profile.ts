@@ -67,7 +67,7 @@ const MAX_EVIDENCE_LENGTH = 500
  * @returns lower-case key with collapsed whitespace.
  */
 export function normalizeExpertiseDomain(value: string): string {
-  const domain = value.trim().toLocaleLowerCase('en-US').replace(/\s+/g, '-')
+  const domain = value.trim().toLocaleLowerCase('en-US').replace(/\s*\/\s*/g, '-').replace(/\s+/g, '-')
   if (domain.length === 0 || domain.length > MAX_DOMAIN_LENGTH
     || !/^[\p{L}\p{N}][\p{L}\p{N}._+#/-]*$/u.test(domain)) {
     throw new TypeError('domain must be a short, human-readable skill area')
