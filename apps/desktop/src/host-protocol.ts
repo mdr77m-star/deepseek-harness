@@ -4,6 +4,7 @@ export interface DesktopHostReady {
   readonly type: 'ready'
   readonly url: string
   readonly cwd?: string
+  readonly nodeVersion: '24.23.0'
 }
 
 export interface DesktopHostFailure {
@@ -32,6 +33,7 @@ export function parseDesktopHostMessage(value: unknown): DesktopHostMessage | un
     } catch {
       return undefined
     }
+    if (value.nodeVersion !== '24.23.0') return undefined
     if (url.protocol !== 'http:'
       || url.hostname !== '127.0.0.1'
       || url.username !== ''
@@ -46,6 +48,7 @@ export function parseDesktopHostMessage(value: unknown): DesktopHostMessage | un
     return {
       type: 'ready',
       url: url.toString(),
+      nodeVersion: '24.23.0',
       ...typeof value.cwd === 'string' ? { cwd: value.cwd } : {},
     }
   }
