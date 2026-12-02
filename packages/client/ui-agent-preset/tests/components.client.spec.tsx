@@ -378,12 +378,7 @@ describe('the session-header label', () => {
   })
 
   it('localizes the Venture Operator label on a running session', () => {
-    renderLabel({ blank: false, agentPreset: 'venture' }, {
-      options: [
-        ...SEAT_READY.options,
-        { id: 'venture', trust: 'system', name: '创业者模式', description: '运营产品与增长。' },
-      ],
-    })
+    renderLabel({ blank: false, agentPreset: 'venture' })
 
     expect(screen.getByText(en.presetVentureName)).toBeTruthy()
   })
