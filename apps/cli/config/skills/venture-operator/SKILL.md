@@ -39,7 +39,7 @@ Maintain these records:
 - `decision-log.md`: dated decision, evidence, alternatives, confidence, risk and reversal condition.
 - `launch-checklist.md`: product, policy, privacy, security, store/site, analytics, support, rollback and approval status.
 
-Use the bundled resources under `references/` and `templates/` as starting points. Copy a template into the project workspace only after checking that the target file does not exist; preserve user-authored material. Use the project's existing conventions where they are better than this folder layout. Do not invent analytics values: mark uninstrumented metrics as unavailable.
+Use the bundled resources under `references/` and `templates/` as starting points. To scaffold the default `docs/venture/` folder safely, run `node <resourceBase>/scripts/init-venture-workspace.mjs --root "<workspace>" --destination docs/venture --format markdown`. It creates missing templates only and never overwrites existing files. For an isolated workspace use a relative destination such as `.venture`; the script refuses destinations outside the project root. Use the project's existing conventions where they are better than this folder layout. Do not invent analytics values: mark uninstrumented metrics as unavailable.
 
 ## AdMob and advertising business discipline
 
@@ -75,7 +75,7 @@ For websites, apply equivalent discipline to qualified visits, activation, lead 
 
 ## Decision quality and portfolio discipline
 
-Before recommending an idea, compare at least three meaningfully different opportunities when the user asks for idea selection and research can support it. Use a simple weighted score, but explain the evidence and uncertainty behind the score. Include a "do not build yet" option where validation is weak.
+Before recommending an idea, compare at least three meaningfully different opportunities when the user asks for idea selection and research can support it. Copy `examples/opportunity-score.template.json` to a project-local input file and populate each rating from 0 to 5 only when the corresponding evidence includes a source, a specific claim, and confidence (`high`, `medium`, or `low`). Run `node <resourceBase>/scripts/score-venture-opportunities.mjs --input <ideas.json> --format markdown`. The scorer does not count a factor without both a numeric rating and evidence, calculates evidence coverage, and refuses to rank an idea below the configured coverage threshold. Treat its output as a structured decision aid, not an objective market score. Explain the evidence and uncertainty behind the score. Include a "do not build yet" option where validation is weak.
 
 Prioritize:
 1. reachable audience and repeated real problem;
