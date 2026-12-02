@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { ensureElectronRuntime, REPOSITORY_ROOT } from './electron-runtime.mjs'
+import { ensureNodeRuntime } from './node-runtime.mjs'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const APP_DIR = resolve(SCRIPT_DIR, '..')
@@ -54,7 +55,10 @@ async function main() {
   if (process.platform !== 'win32') {
     throw new Error('Build the Windows portable package on Windows so native archive permissions and launcher behavior can be verified.')
   }
-  const runtime = await ensureElectronRuntime(options.platform, options.arch)
+  const [runtime, nodeRuntime] = await Promise.all([
+    ensureElectronRuntime(options.platform, options.arch),
+    ensureNodeRuntime(options.platform, options.arch),
+  ])
   const bundleDir = join(OUTPUT_ROOT, options.platform + '-' + options.arch)
   const appName = 'DeepSeek Harness'
   const portableFolder = 'DeepSeekHarness'
@@ -67,12 +71,14 @@ async function main() {
     join(APP_DIR, 'dist', 'main.js'),
     join(APP_DIR, 'splash.html'),
     join(REPOSITORY_ROOT, 'apps', 'cli', 'lib', 'desktop-host.js'),
+    join(nodeRuntime.root, 'node.exe'),
   ])
   await mkdir(bundleDir, { recursive: true })
   await rm(portableDir, { recursive: true, force: true })
   await rm(zipPath, { force: true })
   await cp(runtime.root, portableDir, { recursive: true, preserveTimestamps: true })
   await mkdir(resourcesDir, { recursive: true })
+  await cp(nodeRuntime.root, join(resourcesDir, 'node'), { recursive: true, preserveTimestamps: true })
 
   const deployTarget = '"' + deployedAppDir.replaceAll('"', '\\"') + '"'
   const deploy = spawnSync('pnpm', [
