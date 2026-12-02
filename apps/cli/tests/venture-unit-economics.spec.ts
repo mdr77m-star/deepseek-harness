@@ -74,6 +74,27 @@ describe('Venture Operator unit-economics model', () => {
     })
   })
 
+  it('rejects a show rate outside the zero-to-one range', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'dsh-venture-show-rate-'))
+    const input = join(dir, 'assumptions.json')
+    await writeFile(input, JSON.stringify({
+      base: {
+        dailyActiveUsers: 100,
+        sessionsPerUserPerDay: 1,
+        adRequestsPerSession: 1,
+        fillRate: 0.8,
+        showRate: 1.1,
+        realizedEcpm: 1,
+      },
+    }))
+    const result = spawnSync(process.execPath, [MODEL, '--input', input, '--format', 'json'], {
+      encoding: 'utf8',
+      timeout: 10000,
+    })
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain('showRate must be between 0 and 1')
+  })
+
   it('rejects invalid fill rate and does not invent an eCPM', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'dsh-venture-invalid-'))
     const input = join(dir, 'assumptions.json')
