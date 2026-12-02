@@ -58,7 +58,8 @@ This skill turns the coding agent into an evidence-driven Android engineering pa
 5. Maintain a resource-reference map. Detect stale names, logos, colors, untranslated values, missing density assets and placeholders.
 6. Preserve business logic, API contracts, storage schemas, ads/billing, authentication, background work, permission rationale, privacy and support flows.
 7. Compare the changed project with the baseline, run the available regression tests, inspect the diff, and list anything that still needs a physical-device check.
-8. Change application ID only when a separate app identity is intended. Explain OAuth, backend, push, deep-link, Play listing and update consequences first.
+8. For named XML resources under source `res/values*`, use `examples/reskin-map.template.json` as a starting point. Copy it into the project only if the destination does not exist, then replace sample resource names and values with entries verified in the project. Run `node <resourceBase>/scripts/apply-reskin-map.mjs --root "<workspace>" --map "<mapping.json>" --format markdown` first; this is a dry-run. Review all proposed changes and unmatched entries, then use `--apply` only when the user has authorized those resource writes. The transformer changes only explicitly mapped `<color>`, `<string>`, and `<style><item>` values in source `res/values*` XML. It does not transform Compose code, layouts, launcher images, binary assets, manifests, navigation, or business logic; handle those separately with normal diffs and tests.
+9. Change application ID only when a separate app identity is intended. Explain OAuth, backend, push, deep-link, Play listing and update consequences first.
 
 ## Authorized APK/AAB analysis and clean-room reconstruction
 
