@@ -33,6 +33,8 @@ import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 
 /** Shipped agent-preset root: beside this app's own config, in both source and built layouts. */
 const SHIPPED_PRESET_ROOT = fileURLToPath(new URL('../config/agent-presets/', import.meta.url))
+/** Shipped first-party skills, separate from user-configured bundled skill roots. */
+const SHIPPED_SKILL_ROOT = fileURLToPath(new URL('../config/skills/', import.meta.url))
 
 import { DSH_LAUNCH_ENVIRONMENT_KEY, type LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
 import { provideCmdline } from '@deepseek-ai/dsh-cmdline'
@@ -205,6 +207,10 @@ function suppressShutdownError(ctx: Context, signal: AbortSignal, error: unknown
  * @returns the settled root context and the shutdown controller.
  */
 export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Context; shutdown: ProcessShutdown }> {
+  // The trusted shipped skill directory is installed beside the CLI config.
+  // Keep it separate from DSH_BUNDLED_SKILL_DIR so user-provided skill bundles
+  // remain available alongside the built-in Android engineering skill.
+  process.env.DSH_SHIPPED_SKILL_DIR = SHIPPED_SKILL_ROOT
   const composed = composeProfile(options.profile, options.patchFiles)
   const app: { current?: Context } = {}
   const shutdown = createProcessShutdown(async () => { await app.current?.fiber.dispose() })
