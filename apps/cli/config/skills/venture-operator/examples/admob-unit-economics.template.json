@@ -1,0 +1,23 @@
+{
+  "asOf": "YYYY-MM-DD",
+  "currency": "USD",
+  "periodDays": 30,
+  "evidenceQuality": "unmeasured assumptions — replace with observed analytics",
+  "realizedEcpmSource": "Record the exact AdMob report, country, ad format, and date range used",
+  "base": {
+    "dailyActiveUsers": 0,
+    "sessionsPerUserPerDay": 0,
+    "adImpressionsPerSession": 0,
+    "fillRate": 0,
+    "realizedEcpm": 0,
+    "otherRevenuePerPeriod": 0,
+    "acquisitionSpendPerPeriod": 0,
+    "infrastructureCostPerPeriod": 0,
+    "otherOperatingCostPerPeriod": 0,
+    "newCustomersPerPeriod": 0
+  },
+  "scenarios": {
+    "conservative": {},
+    "upside": {}
+  }
+}
