@@ -23,7 +23,7 @@ import type {
 
 interface HostChild {
   connected: boolean
-  send(message: unknown): boolean
+  send(message: unknown, callback?: (error: Error | null) => void): boolean
   kill(): boolean
   on(event: 'message', listener: (message: unknown) => void): this
   on(event: 'exit', listener: (code: number | null, signal: NodeJS.Signals | null) => void): this
@@ -210,11 +210,21 @@ async function stopNodeHost(): Promise<void> {
     }, SHUTDOWN_TIMEOUT_MS)
     child.on('exit', finish)
     try {
-      if (!child.connected || !child.send({ type: 'shutdown' })) {
+      if (!child.connected) {
         child.kill()
         finish()
+      } else {
+        // A false return only means the IPC write buffer is busy; the callback
+        // is the authoritative delivery error. Keep the graceful timeout armed.
+        child.send({ type: 'shutdown' }, error => {
+          if (error === null) return
+          log('could not send graceful host shutdown:', error.message)
+          child.kill()
+          finish()
+        })
       }
-    } catch {
+    } catch (error) {
+      log('could not request graceful host shutdown:', error)
       child.kill()
       finish()
     }
