@@ -31,7 +31,7 @@ function run(command, args, cwd) {
     encoding: 'utf8',
     stdio: 'inherit',
     windowsHide: true,
-    shell: process.platform === 'win32',
+    shell: false,
   })
   if (result.error !== undefined) throw result.error
   if (result.status !== 0) throw new Error(command + ' failed with exit code ' + String(result.status ?? result.signal))
@@ -74,9 +74,10 @@ async function main() {
   await cp(runtime.root, portableDir, { recursive: true, preserveTimestamps: true })
   await mkdir(resourcesDir, { recursive: true })
 
+  const deployTarget = '"' + deployedAppDir.replaceAll('"', '\\"') + '"'
   const deploy = spawnSync('pnpm', [
     '--filter', '@deepseek-ai/dsh-desktop',
-    'deploy', '--prod', deployedAppDir,
+    'deploy', '--prod', deployTarget,
   ], {
     cwd: REPOSITORY_ROOT,
     encoding: 'utf8',
