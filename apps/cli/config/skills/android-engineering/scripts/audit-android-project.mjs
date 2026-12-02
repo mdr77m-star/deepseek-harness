@@ -68,7 +68,7 @@ async function readText(path) {
 function firstMatch(text, patterns) {
   for (const pattern of patterns) {
     const match = pattern.exec(text)
-    if (match?.[1] !== undefined) return match[1].trim()
+    if (match?.[1] !== undefined) return match[1].trim().replace(/[;,]+$/, '')
   }
   return undefined
 }
