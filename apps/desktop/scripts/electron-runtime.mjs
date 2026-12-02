@@ -20,14 +20,12 @@ const ELECTRON_ARCHIVE_SHA256 = {
 }
 
 function targetName(platform, arch) {
-  const platformNames = { win32: 'win32', darwin: 'darwin', linux: 'linux' }
   const archNames = { x64: 'x64', arm64: 'arm64' }
-  const os = platformNames[platform]
   const cpu = archNames[arch]
-  if (os === undefined || cpu === undefined) {
-    throw new Error('Unsupported Electron target: ' + platform + '-' + arch)
+  if (platform !== 'win32' || cpu === undefined) {
+    throw new Error('The verified desktop runtime currently supports Windows x64 and arm64 only.')
   }
-  return 'electron-v' + ELECTRON_VERSION + '-' + os + '-' + cpu
+  return 'electron-v' + ELECTRON_VERSION + '-win32-' + cpu
 }
 
 function executableAt(root, platform) {
