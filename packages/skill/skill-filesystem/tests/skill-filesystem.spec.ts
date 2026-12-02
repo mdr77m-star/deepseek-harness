@@ -205,6 +205,30 @@ describe('FileSystemSkillProvider', () => {
     expect((await ctx.skills.list({ cwd: noGit })).map(skill => skill.name)).toContain('fallback-root')
   })
 
+  it('discovers multiple trusted bundled roots alongside the legacy single root', async () => {
+    const home = await tempDir('skill-multiple-bundles-home')
+    const legacy = await tempDir('skill-multiple-bundles-legacy')
+    const shipped = await tempDir('skill-multiple-bundles-shipped')
+    const extension = await tempDir('skill-multiple-bundles-extension')
+    await writeSkill(legacy, 'legacy-bundle-skill', 'Legacy bundled root')
+    await writeSkill(shipped, 'android-engineering', 'Built-in Android engineering')
+    await writeSkill(extension, 'play-release-review', 'Built-in Play release review')
+
+    const ctx = await setupLocal(home, {
+      bundledSkillDir: legacy,
+      bundledSkillDirs: [shipped, extension, shipped],
+    })
+    const skills = await ctx.skills.list({ cwd: home })
+    expect(skills.map(skill => skill.name)).toEqual([
+      'android-engineering',
+      'legacy-bundle-skill',
+      'play-release-review',
+    ])
+    expect(skills.every(skill => skill.source === 'bundled')).toBe(true)
+    expect((await ctx.skills.get('android-engineering'))?.content).toBe('Use the skill.')
+    expect((await ctx.skills.get('play-release-review'))?.content).toBe('Use the skill.')
+  })
+
   it('lets project skills override runtime while runtime overrides custom and user skills', async () => {
     const home = await tempDir('skill-runtime-priority')
     const project = await tempDir('skill-runtime-project')

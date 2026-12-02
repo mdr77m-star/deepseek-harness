@@ -89,6 +89,8 @@
 # carries whatever the deployment registered globally (repository plugins).
 - id: skill-filesystem
   name: '@deepseek-ai/dsh-skill-filesystem'
+  config:
+    bundledSkillDirs: !!js "process.env.DSH_SHIPPED_SKILL_DIR ? [process.env.DSH_SHIPPED_SKILL_DIR] : []"
 
 - id: tool-skill
   name: '@deepseek-ai/dsh-tool-skill'

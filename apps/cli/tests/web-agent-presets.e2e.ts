@@ -22,6 +22,8 @@ import type {} from '@deepseek-ai/dsh-session-projection'
 import type {} from '@deepseek-ai/dsh-token-meter'
 
 const CONFIG_DIR = fileURLToPath(new URL('../config/', import.meta.url))
+// Mirror profile-boot: shipped skills are an independent trusted root, not the user bundle override.
+process.env.DSH_SHIPPED_SKILL_DIR = join(CONFIG_DIR, 'skills')
 const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url))
 /** The shipped Web surface: the dsh-base and dsh-web-app bundle patches over an empty preset root. */
 const BASE_PATCH = join(REPO_ROOT, 'packages/bundle/base/cordis.patch.yml')
@@ -358,6 +360,28 @@ describe('the shipped Web composition', () => {
       expect(toolNames(ctx, handle.agent)).not.toContain('cordis_define')
     } finally {
       await handle.dispose()
+    }
+  })
+
+  it('loads the shipped Android engineering skill in every full coding preset', async () => {
+    for (const presetId of ['standard', 'code', 'cordis']) {
+      const handle = await ctx.agents.create({
+        sessionId: SessionId(`preset-android-skill-${presetId}-${randomUUID()}`),
+        setup: agentCtx => ctx.agentPresets.mount(agentCtx, presetId).then(() => undefined),
+      })
+      try {
+        const scoped = await ctx.skills.list({ cwd: process.cwd(), scope: handle.agent })
+        expect(scoped.map(skill => skill.name), presetId).toContain('android-engineering')
+        const loaded = await ctx.skills.get('android-engineering', {
+          cwd: process.cwd(),
+          scope: handle.agent,
+        })
+        expect(loaded, presetId).toMatchObject({ name: 'android-engineering', source: 'bundled' })
+        expect(loaded?.content).toContain('No emulator.')
+        expect(toolNames(ctx, handle.agent), presetId).toContain('skill')
+      } finally {
+        await handle.dispose()
+      }
     }
   })
 

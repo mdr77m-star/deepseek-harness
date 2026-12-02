@@ -69,8 +69,10 @@ export interface Config {
   watchMaxProjects?: number
   /** Whether watched symbolic links follow their target files. */
   watchFollowSymlinks?: boolean
-  /** Bundled skill root; defaults to `$DSH_BUNDLED_SKILL_DIR` when default roots are included, otherwise mounts none. */
+  /** One bundled skill root; defaults to `$DSH_BUNDLED_SKILL_DIR` when default roots are included. */
   bundledSkillDir?: string
+  /** Additional trusted bundled roots, mounted alongside `bundledSkillDir`. */
+  bundledSkillDirs?: string[]
 }
 
 export const Config: Schema<Config> = z.object({
@@ -86,6 +88,7 @@ export const Config: Schema<Config> = z.object({
   watchMaxProjects: z.number().default(DEFAULT_WATCH_MAX_PROJECTS),
   watchFollowSymlinks: z.boolean().default(true),
   bundledSkillDir: z.string(),
+  bundledSkillDirs: z.array(z.string()).default([]),
 })
 
 interface SkillRoot {
@@ -150,7 +153,7 @@ export class FileSystemSkillProvider implements SkillProvider {
   private readonly agentsHome: string
   private readonly customSkillDirs: string[]
   private readonly watchManager: SkillWatchManager
-  private readonly bundledSkillDir: string | undefined
+  private readonly bundledSkillDirs: string[]
   private disposal: Promise<void> | undefined
 
   constructor(
@@ -170,7 +173,10 @@ export class FileSystemSkillProvider implements SkillProvider {
     // re-discover the app's bundled skills under its own provider name.
     const bundledSkillDir = config.bundledSkillDir
       ?? (this.includeDefaultRoots ? process.env.DSH_BUNDLED_SKILL_DIR : undefined)
-    this.bundledSkillDir = bundledSkillDir === undefined ? undefined : resolve(bundledSkillDir)
+    this.bundledSkillDirs = [...new Set([
+      ...(bundledSkillDir === undefined ? [] : [resolve(bundledSkillDir)]),
+      ...(config.bundledSkillDirs ?? []).map(path => resolve(path)),
+    ])]
   }
 
   /**
@@ -254,9 +260,9 @@ export class FileSystemSkillProvider implements SkillProvider {
         { path: join(this.agentsHome, 'skills'), source: 'user-agents', rank: USER_AGENTS_RANK },
       )
     }
-    if (this.bundledSkillDir !== undefined) {
-      roots.push({ path: this.bundledSkillDir, source: 'bundled', rank: BUNDLED_SKILL_RANK, trustedHost: true })
-    }
+    roots.push(...this.bundledSkillDirs.map(path => ({
+      path, source: 'bundled' as const, rank: BUNDLED_SKILL_RANK, trustedHost: true,
+    })))
     return roots
   }
 }
