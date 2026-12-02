@@ -11,10 +11,12 @@ describe('desktop host protocol', () => {
       type: 'ready',
       url: 'http://127.0.0.1:43210/',
       cwd: 'C:/Projects/demo',
+      nodeVersion: '24.23.0',
     })).toEqual({
       type: 'ready',
       url: 'http://127.0.0.1:43210/',
       cwd: 'C:/Projects/demo',
+      nodeVersion: '24.23.0',
     })
   })
 
@@ -34,7 +36,9 @@ describe('desktop host protocol', () => {
 
   it('rejects malformed or unknown messages and bounds diagnostics', () => {
     expect(parseDesktopHostMessage(null)).toBeUndefined()
-    expect(parseDesktopHostMessage({ type: 'ready', url: 7 })).toBeUndefined()
+    expect(parseDesktopHostMessage({ type: 'ready', url: 7, nodeVersion: '24.23.0' })).toBeUndefined()
+    expect(parseDesktopHostMessage({ type: 'ready', url: 'http://127.0.0.1:43210/' })).toBeUndefined()
+    expect(parseDesktopHostMessage({ type: 'ready', url: 'http://127.0.0.1:43210/', nodeVersion: '22.19.0' })).toBeUndefined()
     expect(parseDesktopHostMessage({ type: 'other' })).toBeUndefined()
     expect(parseDesktopHostMessage({ type: 'startup-error', message: 'x'.repeat(9000) }))
       .toMatchObject({ type: 'startup-error', message: 'x'.repeat(8000) })
